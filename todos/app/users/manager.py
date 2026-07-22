@@ -4,10 +4,11 @@ import logging
 
 from pydantic import SecretStr
 from fastapi import Request
-from fastapi_users import BaseUserManager, UUIDIDMixin
+from fastapi_users import BaseUserManager, UUIDIDMixin, exceptions
 
 from app.core.config import get_config
 from app.models.tables import User
+from app.schemas.user import validate_password_length
 from app.utils import send_reset_password_email, send_account_verification_email
 
 
@@ -22,6 +23,12 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
     reset_password_token_lifetime_seconds: int = config.RESET_PASSWORD_TOKEN_LIFETIME_SECONDS
     verification_token_secret: SecretStr = config.JWT_SECRET_KEY
     verification_token_lifetime_seconds: int = config.VERIFY_TOKEN_LIFETIME_SECONDS
+
+    async def validate_password(self, password: str, user: object) -> None:
+        try:
+            validate_password_length(password)
+        except ValueError as exc:
+            raise exceptions.InvalidPasswordException(str(exc)) from exc
 
     async def on_after_forgot_password(
             self,
