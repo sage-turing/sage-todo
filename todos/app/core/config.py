@@ -65,7 +65,7 @@ class Settings(BaseSettings):
     FRONT_END_BASE_URL: AnyHttpUrl
 
     class Config:
-        env_file = '.env'
+        env_file = '../.env'
         case_sensitive = True
 
         @classmethod
